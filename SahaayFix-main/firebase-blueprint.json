@@ -1,0 +1,604 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile storing Google identity metadata, Indian mobile number, display language, and active location coordinates.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "mobileNumber": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^$|^[6-9][0-9]{9}$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "ಕನ್ನಡ", "हिन्दी"]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "partner", "admin"]
+        },
+        "activeLocationLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "activeLocationDetail": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "activeLat": { "type": "number" },
+        "activeLng": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "email", "mobileNumber", "language", "role", "createdAt", "updatedAt"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Private saved service address belonging to a specific user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "line": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "pin": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[1-9][0-9]{5}$" },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "label", "line", "city", "pin", "landmark", "detail", "createdAt", "updatedAt"]
+    },
+    "ProviderListing": {
+      "title": "ProviderListing",
+      "description": "Public storefront profile for a registered SahaayFix service or rental provider (contains NO ID proof or private email).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-z0-9_\\-]+$" },
+        "vertical": { "type": "string", "enum": ["home", "agriculture", "construction", "vehicles"] },
+        "price": { "type": "number" },
+        "priceUnit": { "type": "string", "enum": ["/visit", "/service", "/session", "/hr", "/day", "/acre", "/trip"] },
+        "serviceArea": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "servicePin": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[1-9][0-9]{5}$" },
+        "serviceRadiusKm": { "type": "number" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "available": { "type": "boolean" },
+        "availabilityText": { "type": "string", "maxLength": 80 },
+        "about": { "type": "string", "maxLength": 500 },
+        "experience": { "type": "string", "maxLength": 40 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[6-9][0-9]{9}$" },
+        "photos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 85000,
+            "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+          }
+        },
+        "idProofVerified": { "type": "boolean" },
+        "operatorOption": { "type": "string", "enum": ["included", "optional", "not_included"] },
+        "operatorFee": { "type": "number" },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "businessName",
+        "categorySlug",
+        "vertical",
+        "price",
+        "priceUnit",
+        "serviceArea",
+        "servicePin",
+        "serviceRadiusKm",
+        "lat",
+        "lng",
+        "available",
+        "availabilityText",
+        "about",
+        "experience",
+        "phone",
+        "photos",
+        "idProofVerified",
+        "approvalStatus",
+        "reviewNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProviderPrivateIdProof": {
+      "title": "ProviderPrivateIdProof",
+      "description": "Strictly owner-only private ID proof submitted during provider registration. Never exposed in public listings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "idType": { "type": "string", "enum": ["Aadhaar Card", "Driving Licence", "Voter ID", "PAN Card"] },
+        "idLast4": { "type": "string", "minLength": 4, "maxLength": 4, "pattern": "^[A-Za-z0-9]{4}$" },
+        "idProofDataUrl": {
+          "type": "string",
+          "maxLength": 85000,
+          "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "status": { "type": "string", "enum": ["submitted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "idType", "idLast4", "idProofDataUrl", "status", "createdAt", "updatedAt"]
+    },
+    "BookingRequest": {
+      "title": "BookingRequest",
+      "description": "Real service or equipment rental booking created atomically with a slot lock and dispatch document.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingType": { "type": "string", "enum": ["service", "rental"] },
+        "isInstant": { "type": "boolean" },
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-z0-9_\\-]+$" },
+        "serviceName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "mobileNumber": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[6-9][0-9]{9}$" },
+        "address": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "bookingDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "timeSlot": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^[0-9]{2}:[0-9]{2}$" },
+        "slotId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "problemDescription": { "type": "string", "maxLength": 600 },
+        "photoDataUrl": {
+          "type": "string",
+          "maxLength": 85000,
+          "pattern": "^$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "rentalUnit": { "type": "string", "enum": ["none", "hour", "day", "acre"] },
+        "duration": { "type": "number" },
+        "withOperator": { "type": "boolean" },
+        "unitRate": { "type": "number" },
+        "operatorFee": { "type": "number" },
+        "totalPrice": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "bookingType",
+        "providerId",
+        "providerName",
+        "categorySlug",
+        "serviceName",
+        "customerName",
+        "mobileNumber",
+        "address",
+        "bookingDate",
+        "timeSlot",
+        "slotId",
+        "problemDescription",
+        "photoDataUrl",
+        "rentalUnit",
+        "duration",
+        "withOperator",
+        "unitRate",
+        "operatorFee",
+        "totalPrice",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingSlot": {
+      "title": "BookingSlot",
+      "description": "PII-free atomic lock document preventing double booking of the same provider, date, and time slot.",
+      "type": "object",
+      "properties": {
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "timeSlot": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^[0-9]{2}:[0-9]{2}$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["active"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerId", "bookingDate", "timeSlot", "ownerId", "bookingId", "status", "createdAt", "updatedAt"]
+    },
+    "DispatchRequest": {
+      "title": "DispatchRequest",
+      "description": "PII-minimized dispatch record enabling direct provider accept/reject and instant-booking first-to-accept claiming without exposing customer phone or full street address.",
+      "type": "object",
+      "properties": {
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slotId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isInstant": { "type": "boolean" },
+        "openInstant": { "type": "boolean" },
+        "targetProviderId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimedByUid": { "type": "string", "maxLength": 128, "pattern": "^$|^[a-zA-Z0-9_\\-]+$" },
+        "claimedByName": { "type": "string", "maxLength": 120 },
+        "claimedByPhone": { "type": "string", "maxLength": 10, "pattern": "^$|^[6-9][0-9]{9}$" },
+        "bookingType": { "type": "string", "enum": ["service", "rental"] },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-z0-9_\\-]+$" },
+        "serviceName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "areaLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "bookingDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "timeSlot": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^[0-9]{2}:[0-9]{2}$" },
+        "problemDescription": { "type": "string", "maxLength": 600 },
+        "photoDataUrl": {
+          "type": "string",
+          "maxLength": 85000,
+          "pattern": "^$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "rentalUnit": { "type": "string", "enum": ["none", "hour", "day", "acre"] },
+        "duration": { "type": "number" },
+        "withOperator": { "type": "boolean" },
+        "unitRate": { "type": "number" },
+        "operatorFee": { "type": "number" },
+        "totalPrice": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "completed", "cancelled"] },
+        "onTheWay": { "type": "boolean" },
+        "onTheWayAt": { "type": "string", "format": "date-time" },
+        "partnerLat": { "type": "number" },
+        "partnerLng": { "type": "number" },
+        "partnerLocationUpdatedAt": { "type": "string", "format": "date-time" },
+        "partnerArrived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "customerUid",
+        "bookingId",
+        "slotId",
+        "isInstant",
+        "openInstant",
+        "targetProviderId",
+        "claimedByUid",
+        "claimedByName",
+        "claimedByPhone",
+        "bookingType",
+        "categorySlug",
+        "serviceName",
+        "areaLabel",
+        "lat",
+        "lng",
+        "bookingDate",
+        "timeSlot",
+        "problemDescription",
+        "photoDataUrl",
+        "rentalUnit",
+        "duration",
+        "withOperator",
+        "unitRate",
+        "operatorFee",
+        "totalPrice",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DispatchContact": {
+      "title": "DispatchContact",
+      "description": "Protected customer contact details unlocked ONLY to the customer, the targeted provider, or the provider who claimed the instant booking.",
+      "type": "object",
+      "properties": {
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetProviderId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimedByUid": { "type": "string", "maxLength": 128, "pattern": "^$|^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customerEmail": { "type": "string", "maxLength": 254 },
+        "mobileNumber": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[6-9][0-9]{9}$" },
+        "address": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "customerUid",
+        "bookingId",
+        "targetProviderId",
+        "claimedByUid",
+        "customerName",
+        "mobileNumber",
+        "address",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Public customer rating and review linked 1:1 to a completed booking (docId == bookingId).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-z0-9_\\-]+$" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "authorName",
+        "bookingId",
+        "providerId",
+        "providerName",
+        "categorySlug",
+        "rating",
+        "comment",
+        "createdAt"
+      ]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Private in-app notification for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "kind": { "type": "string", "enum": ["booking", "provider", "review", "support", "system"] },
+        "targetPage": { "type": "string", "maxLength": 40 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "message", "kind", "targetPage", "read", "createdAt"]
+    },
+    "CallLogItem": {
+      "title": "CallLogItem",
+      "description": "Private log of call button clicks made by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phoneNumber": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[6-9][0-9]{9}$" },
+        "context": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "contactName", "phoneNumber", "context", "createdAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Private customer care message submitted by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "topic": { "type": "string", "enum": ["Booking Help", "Payment & Refund", "Provider Issue", "Account & Login", "Other"] },
+        "bookingRef": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "status": { "type": "string", "enum": ["open", "replied", "closed"] },
+        "adminReply": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "topic", "bookingRef", "message", "status", "createdAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Trusted RBAC marker granting verified administrator access. Writable strictly by existing administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "grantedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "PartnerFleetListing": {
+      "title": "PartnerFleetListing",
+      "description": "Additional machine, equipment, or vehicle listed by an approved partner.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-z0-9_\\-]+$" },
+        "vertical": { "type": "string", "enum": ["home", "agriculture", "construction", "vehicles"] },
+        "price": { "type": "number" },
+        "priceUnit": { "type": "string", "enum": ["/visit", "/service", "/session", "/hr", "/day", "/acre", "/trip"] },
+        "operatorOption": { "type": "string", "enum": ["included", "optional", "not_included"] },
+        "operatorFee": { "type": "number" },
+        "serviceArea": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "servicePin": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[1-9][0-9]{5}$" },
+        "serviceRadiusKm": { "type": "number" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "available": { "type": "boolean" },
+        "availabilityText": { "type": "string", "maxLength": 80 },
+        "about": { "type": "string", "maxLength": 500 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[6-9][0-9]{9}$" },
+        "photos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 85000,
+            "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+          }
+        },
+        "approvalStatus": { "type": "string", "enum": ["approved", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "partnerName",
+        "title",
+        "categorySlug",
+        "vertical",
+        "price",
+        "priceUnit",
+        "operatorOption",
+        "operatorFee",
+        "serviceArea",
+        "servicePin",
+        "serviceRadiusKm",
+        "lat",
+        "lng",
+        "available",
+        "availabilityText",
+        "about",
+        "phone",
+        "photos",
+        "approvalStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CategoryConfig": {
+      "title": "CategoryConfig",
+      "description": "Admin-managed service or rental category definition overriding built-in defaults or adding new custom categories.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-z0-9_\\-]+$" },
+        "vertical": { "type": "string", "enum": ["home", "agriculture", "construction", "vehicles"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "shortTitle": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "icon": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "subtitle": { "type": "string", "maxLength": 120 },
+        "photo": { "type": "string", "maxLength": 85000 },
+        "priceUnit": { "type": "string", "enum": ["/visit", "/service", "/session", "/hr", "/day", "/acre", "/trip"] },
+        "basePrice": { "type": "number" },
+        "active": { "type": "boolean" },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "vertical",
+        "title",
+        "shortTitle",
+        "icon",
+        "subtitle",
+        "photo",
+        "priceUnit",
+        "basePrice",
+        "active",
+        "isCustom",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Admin-configurable dynamic site settings (branding, banners, translations, layout, locations).",
+      "type": "object",
+      "properties": {
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "DispatchLocation": {
+      "title": "DispatchLocation",
+      "description": "Latest live partner location for an accepted booking (overwritten in place, no history trail). Readable only by that booking's customer, accepted partner, and admin.",
+      "type": "object",
+      "properties": {
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "sharing": { "type": "boolean" },
+        "arrived": { "type": "boolean" },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerUid", "partnerUid", "bookingId", "lat", "lng", "accuracy", "sharing", "arrived", "updatedAtMs", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "SiteConfig" },
+      "description": "Dynamic operational site settings managed exclusively by platform administrators with public client reads."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "AdminGrant" },
+      "description": "Admin role directory keyed by Firebase Auth UID. Strictly managed by existing admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "SavedAddress" },
+      "description": "Saved service addresses owned by the parent user."
+    },
+    "/users/{userId}/bookings/{bookingId}": {
+      "schema": { "$ref": "BookingRequest" },
+      "description": "Real service and rental booking requests owned by the parent user."
+    },
+    "/users/{userId}/providerPrivate/{docId}": {
+      "schema": { "$ref": "ProviderPrivateIdProof" },
+      "description": "Strictly owner-only private ID proof submitted by a registered provider."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "NotificationItem" },
+      "description": "Private in-app notifications for the parent user."
+    },
+    "/users/{userId}/callLogs/{logId}": {
+      "schema": { "$ref": "CallLogItem" },
+      "description": "Private call button click history for the parent user."
+    },
+    "/users/{userId}/supportMessages/{msgId}": {
+      "schema": { "$ref": "SupportMessage" },
+      "description": "Private customer care messages sent by the parent user."
+    },
+    "/providers/{providerId}": {
+      "schema": { "$ref": "ProviderListing" },
+      "description": "Public storefront provider profiles keyed by the provider's Firebase Auth UID. Public reads require approvalStatus == 'approved'."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "Review" },
+      "description": "Public customer reviews keyed by bookingId (one review per completed booking)."
+    },
+    "/bookingSlots/{slotId}": {
+      "schema": { "$ref": "BookingSlot" },
+      "description": "PII-free atomic lock documents preventing double bookings per provider, date, and time slot."
+    },
+    "/dispatchRequests/{dispatchId}": {
+      "schema": { "$ref": "DispatchRequest" },
+      "description": "PII-minimized dispatch records supporting approved-partner accept/reject and instant-booking first-to-accept claiming."
+    },
+    "/dispatchContacts/{dispatchId}": {
+      "schema": { "$ref": "DispatchContact" },
+      "description": "Protected customer contact details unlocked ONLY after acceptance (claimedByUid set atomically on accept)."
+    },
+    "/dispatchLocations/{dispatchId}": {
+      "schema": { "$ref": "DispatchLocation" },
+      "description": "Latest-only live partner GPS position for an accepted booking. Readable only by booking customer, accepted partner, and admin."
+    },
+    "/partnerListings/{listingId}": {
+      "schema": { "$ref": "PartnerFleetListing" },
+      "description": "Public machines, equipment, and vehicles managed by approved partners."
+    },
+    "/categories/{categorySlug}": {
+      "schema": { "$ref": "CategoryConfig" },
+      "description": "Admin-managed service and rental categories merged into the public catalog."
+    }
+  }
+}

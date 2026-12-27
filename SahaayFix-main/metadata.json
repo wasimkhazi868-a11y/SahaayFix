@@ -1,0 +1,6 @@
+{
+  "name": "SahaayFix",
+  "description": "Your neighbourhood marketplace for home services, agriculture equipment, construction machinery and vehicle rentals.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
